@@ -550,6 +550,18 @@ export class MeetingRoom implements OnInit, OnDestroy {
     return this.isModerator && this.canRecord && this.settings.recordingEnabled;
   }
 
+  get hasMobileTools(): boolean {
+    return this.canShare || this.canCaption || this.canWhiteboard || this.whiteboardOpen || this.canRecordHere;
+  }
+
+  get hasActiveMobileTool(): boolean {
+    return this.sharing || this.captionsOn || this.whiteboardOpen || this.recording;
+  }
+
+  get mobilePanelBadgeCount(): number {
+    return (this.isModerator ? this.lobbyCount : 0) + this.unreadChat + this.pendingPolls;
+  }
+
   // ===================== Ghi hình (trình duyệt của chủ trì) =====================
   // Không dùng Jibri: ghi tab phòng họp (hình + tiếng của mọi người) trộn thêm micro của chủ trì bằng MediaRecorder,
   // cắt từng phần ~10 phút (≤ giới hạn upload) và tải lên BE; biên bản liệt kê các phần ở mục Ghi hình.

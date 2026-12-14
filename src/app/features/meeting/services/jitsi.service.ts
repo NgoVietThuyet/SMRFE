@@ -79,6 +79,8 @@ export class JitsiService {
                 startWithAudioMuted: options.startWithAudioMuted,
                 startWithVideoMuted: options.startWithVideoMuted,
                 disableDeepLinking: true,
+                hideConferenceTimer: true,
+                hideConferenceSubject: true,
             },
             // Ẩn toàn bộ toolbar gốc — SMR vẽ control bar riêng
             interfaceConfigOverwrite: {

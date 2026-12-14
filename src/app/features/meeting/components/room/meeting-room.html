@@ -67,6 +67,49 @@
         <div class="room-top-right">
             <span class="chip"><nz-icon nzType="team" /> {{ onlineCount }}</span>
             <span class="chip mono">{{ meeting?.roomCode }}</span>
+            @if (phase === 'room') {
+            <button type="button" class="top-more-btn" nz-dropdown [nzDropdownMenu]="mobilePanelMenu" nzTrigger="click"
+                nzPlacement="bottomRight" aria-label="Mở tiện ích phòng họp">
+                <nz-badge [nzDot]="mobilePanelBadgeCount > 0">
+                    <nz-icon nzType="more" class="w" />
+                </nz-badge>
+            </button>
+            <nz-dropdown-menu #mobilePanelMenu="nzDropdownMenu">
+                <ul nz-menu class="room-dropdown-menu">
+                    <li nz-menu-item (click)="openPanel('people')" [nzSelected]="panelOpen && panelTab === 'people'">
+                        <nz-icon nzType="team" />
+                        <span class="menu-label">Người tham gia ({{ onlineCount }})</span>
+                        @if (isModerator && lobbyCount) {
+                        <nz-badge nzStandalone [nzCount]="lobbyCount" nzSize="small"></nz-badge>
+                        }
+                    </li>
+                    <li nz-menu-item (click)="openPanel('chat')" [nzSelected]="panelOpen && panelTab === 'chat'">
+                        <nz-icon nzType="message" />
+                        <span class="menu-label">Chat</span>
+                        @if (unreadChat) {
+                        <nz-badge nzStandalone [nzCount]="unreadChat" nzSize="small"></nz-badge>
+                        }
+                    </li>
+                    <li nz-menu-item (click)="openPanel('polls')" [nzSelected]="panelOpen && panelTab === 'polls'">
+                        <nz-icon nzType="bar-chart" />
+                        <span class="menu-label">Biểu quyết</span>
+                        @if (pendingPolls) {
+                        <nz-badge nzStandalone [nzCount]="pendingPolls" nzSize="small"></nz-badge>
+                        }
+                    </li>
+                    <li nz-menu-item (click)="openPanel('files')" [nzSelected]="panelOpen && panelTab === 'files'">
+                        <nz-icon nzType="paper-clip" />
+                        <span class="menu-label">Tài liệu</span>
+                    </li>
+                    @if (!isGuest) {
+                    <li nz-menu-item (click)="openPanel('tasks')" [nzSelected]="panelOpen && panelTab === 'tasks'">
+                        <nz-icon nzType="check-square" />
+                        <span class="menu-label">Công việc</span>
+                    </li>
+                    }
+                </ul>
+            </nz-dropdown-menu>
+            }
         </div>
     </header>
 
@@ -168,24 +211,61 @@
                 <nz-icon [nzType]="videoMuted ? 'eye-invisible' : 'video-camera'" />
             </button>
             @if (canShare) {
-            <button class="ctl" [class.on]="sharing" (click)="toggleShare()" nz-tooltip nzTooltipTitle="Chia sẻ màn hình"
+            <button class="ctl desktop-only-ctl" [class.on]="sharing" (click)="toggleShare()" nz-tooltip nzTooltipTitle="Chia sẻ màn hình"
                 aria-label="Chia sẻ màn hình"><nz-icon nzType="desktop" /></button>
             }
             @if (canCaption) {
-            <button class="ctl" [class.on]="captionsOn" (click)="toggleCaptions()" nz-tooltip
+            <button class="ctl desktop-only-ctl" [class.on]="captionsOn" (click)="toggleCaptions()" nz-tooltip
                 [nzTooltipTitle]="captionsOn ? 'Tắt phụ đề' : 'Bật phụ đề (tiếng Việt)'" aria-label="Phụ đề">
                 <nz-icon nzType="font-size" />
             </button>
             }
             @if (canWhiteboard || whiteboardOpen) {
-            <button class="ctl" [class.on]="whiteboardOpen" (click)="toggleWhiteboard()" nz-tooltip nzTooltipTitle="Bảng trắng"
+            <button class="ctl desktop-only-ctl" [class.on]="whiteboardOpen" (click)="toggleWhiteboard()" nz-tooltip nzTooltipTitle="Bảng trắng"
                 aria-label="Bảng trắng"><nz-icon nzType="highlight" /></button>
             }
             @if (canRecordHere) {
-            <button class="ctl" [class.rec]="recording" (click)="toggleRecording()" nz-tooltip
+            <button class="ctl desktop-only-ctl" [class.rec]="recording" (click)="toggleRecording()" nz-tooltip
                 [nzTooltipTitle]="recording ? 'Dừng ghi hình' : 'Ghi hình'" aria-label="Ghi hình">
                 <nz-icon nzType="video-camera-add" />
             </button>
+            }
+            @if (hasMobileTools) {
+            <button type="button" class="ctl mobile-only-ctl" [class.on]="hasActiveMobileTool" [class.rec]="recording"
+                nz-dropdown [nzDropdownMenu]="mobileToolsMenu" nzTrigger="click" nzPlacement="topCenter"
+                aria-label="Thêm công cụ">
+                <nz-badge [nzDot]="hasActiveMobileTool">
+                    <nz-icon nzType="ellipsis" class="w" />
+                </nz-badge>
+            </button>
+            <nz-dropdown-menu #mobileToolsMenu="nzDropdownMenu">
+                <ul nz-menu class="room-dropdown-menu">
+                    @if (canShare) {
+                    <li nz-menu-item (click)="toggleShare()" [nzSelected]="sharing">
+                        <nz-icon nzType="desktop" />
+                        <span class="menu-label">{{ sharing ? 'Dừng chia sẻ màn hình' : 'Chia sẻ màn hình' }}</span>
+                    </li>
+                    }
+                    @if (canCaption) {
+                    <li nz-menu-item (click)="toggleCaptions()" [nzSelected]="captionsOn">
+                        <nz-icon nzType="font-size" />
+                        <span class="menu-label">{{ captionsOn ? 'Tắt phụ đề' : 'Bật phụ đề' }}</span>
+                    </li>
+                    }
+                    @if (canWhiteboard || whiteboardOpen) {
+                    <li nz-menu-item (click)="toggleWhiteboard()" [nzSelected]="whiteboardOpen">
+                        <nz-icon nzType="highlight" />
+                        <span class="menu-label">{{ whiteboardOpen ? 'Đóng bảng trắng' : 'Bảng trắng' }}</span>
+                    </li>
+                    }
+                    @if (canRecordHere) {
+                    <li nz-menu-item (click)="toggleRecording()" [nzSelected]="recording">
+                        <nz-icon nzType="video-camera-add" />
+                        <span class="menu-label">{{ recording ? 'Dừng ghi hình' : 'Ghi hình' }}</span>
+                    </li>
+                    }
+                </ul>
+            </nz-dropdown-menu>
             }
             <button class="ctl leave" nz-popconfirm nzPopconfirmTitle="Rời phòng họp?" (nzOnConfirm)="leave()"
                 nz-tooltip nzTooltipTitle="Rời phòng" aria-label="Rời phòng"><nz-icon nzType="logout" /></button>
