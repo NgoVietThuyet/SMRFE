@@ -47,7 +47,7 @@
                     <th nzWidth="170px">Chủ trì</th>
                     <th nzAlign="center" nzWidth="80px">Số người</th>
                     <th nzAlign="center" nzWidth="120px">Trạng thái</th>
-                    <th nzAlign="center" nzWidth="170px" nzRight>Thao tác</th>
+                    <th nzAlign="center" nzWidth="170px" [nzRight]="!isMobile">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@
                     <td nzAlign="center">
                         <nz-tag [nzColor]="statusMeta[m.status]?.color">{{ statusMeta[m.status]?.label }}</nz-tag>
                     </td>
-                    <td nzAlign="center" nzRight>
+                    <td nzAlign="center" [nzRight]="!isMobile">
                         <div class="row-actions">
                             @if (primaryAction(m); as a) {
                             <button nz-button nzSize="small" [nzType]="a.type" [nzLoading]="busyId === m.id" (click)="a.run()">

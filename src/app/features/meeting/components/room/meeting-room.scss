@@ -1,6 +1,7 @@
 :host {
     display: block;
     height: 100vh;
+    height: 100dvh;
     --room-bg: #1b1c1f;
     --room-bar: #232428;
     --room-ctl: #3a3b40;
@@ -9,6 +10,7 @@
 
 .center-page {
     height: 100vh;
+    height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -19,6 +21,7 @@
 /* ===================== Chuẩn bị / chờ ===================== */
 .lobby-page {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -111,10 +114,27 @@
 /* ===================== Phòng họp ===================== */
 .room {
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     background: var(--room-bg);
     color: var(--room-text);
+}
+
+.hub-banner {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(250, 173, 20, 0.16);
+    border-top: 1px solid rgba(250, 173, 20, 0.3);
+    border-bottom: 1px solid rgba(250, 173, 20, 0.3);
+    color: #ffe58f;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .room-top {
@@ -304,6 +324,10 @@
     color: #262626;
     border-radius: 10px;
     overflow: hidden;
+
+    &.closed {
+        display: none;
+    }
 }
 
 .side-tabs {
@@ -311,6 +335,13 @@
     align-items: center;
     border-bottom: 1px solid #f0f0f0;
     padding: 0 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
 
     button {
         border: none;
@@ -323,6 +354,8 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
+        white-space: nowrap;
+        flex-shrink: 0;
 
         &.active {
             color: #1677ff;
@@ -333,6 +366,10 @@
 
     .side-close {
         margin-left: auto;
+        position: sticky;
+        right: 0;
+        background: #fff;
+        flex-shrink: 0;
     }
 }
 
@@ -354,6 +391,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 16px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
     gap: 12px;
 }
 
@@ -454,10 +492,8 @@
     }
 
     .side {
-        position: fixed;
-        top: 48px;
-        right: 0;
-        bottom: 68px;
+        position: absolute;
+        inset: 0 0 0 auto;
         width: min(360px, 100%);
         z-index: 10;
         border-radius: 10px 0 0 10px;
@@ -471,6 +507,7 @@
         height: auto;
         min-height: 60px;
         padding: 6px 8px;
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
         flex-wrap: wrap;
         justify-content: center;
         gap: 6px;
@@ -505,6 +542,23 @@
     .caption {
         font-size: 13px;
         padding: 4px 8px;
+    }
+}
+
+@media (max-width: 600px) {
+    .room-top {
+        .chip {
+            padding: 2px 7px;
+            font-size: 11px;
+
+            &.host {
+                display: none;
+            }
+        }
+    }
+
+    .room-title .name {
+        min-width: 80px;
     }
 }
 

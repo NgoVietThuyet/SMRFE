@@ -114,7 +114,8 @@
             <!-- ===== Theo phòng ban ===== -->
             <nz-card nzTitle="Theo phòng ban của chủ trì" [nzLoading]="loading">
                 <nz-table #org nzBordered nzSize="small" [nzData]="meeting?.byOrganization ?? []"
-                    [nzShowPagination]="(meeting?.byOrganization?.length ?? 0) > 10" [nzPageSize]="10">
+                    [nzShowPagination]="(meeting?.byOrganization?.length ?? 0) > 10" [nzPageSize]="10"
+                    [nzScroll]="{ x: '680px' }">
                     <thead>
                         <tr>
                             <th nzAlign="center" nzWidth="60px">STT</th>
@@ -166,7 +167,8 @@
                     </div>
                 </div>
 
-                <nz-table #types class="mt-3" nzBordered nzSize="small" [nzData]="ai.byType" [nzShowPagination]="false">
+                <nz-table #types class="mt-3" nzBordered nzSize="small" [nzData]="ai.byType" [nzShowPagination]="false"
+                    [nzScroll]="{ x: '680px' }">
                     <thead>
                         <tr>
                             <th>Loại job</th>
@@ -191,7 +193,8 @@
 
                 @if (ai.recentFailures.length) {
                 <div class="fail-title">Lỗi gần đây</div>
-                <nz-table #fails nzBordered nzSize="small" [nzData]="ai.recentFailures" [nzShowPagination]="false">
+                <nz-table #fails nzBordered nzSize="small" [nzData]="ai.recentFailures" [nzShowPagination]="false"
+                    [nzScroll]="{ x: '680px' }">
                     <thead>
                         <tr>
                             <th nzWidth="150px">Thời điểm</th>

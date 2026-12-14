@@ -87,6 +87,7 @@ export class RoomWhiteboard implements OnInit, AfterViewInit, OnDestroy {
   private ctx: CanvasRenderingContext2D | null = null;
   private box = { x: 0, y: 0, w: 1, h: 1 };
   private dpr = 1;
+  private resizeObserver: ResizeObserver | null = null;
 
   constructor(
     private hub: RealtimeHubService,
@@ -112,9 +113,15 @@ export class RoomWhiteboard implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     queueMicrotask(() => this.resize());
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(this.stageRef.nativeElement);
+    }
   }
 
   ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     if (this.dirty) this.flushSave();
     this.destroy$.next();
     this.destroy$.complete();

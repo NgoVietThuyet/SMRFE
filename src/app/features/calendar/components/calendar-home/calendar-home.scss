@@ -459,7 +459,14 @@ $text-muted: #8c8c8c;
         display: none;
     }
 
+    .week-view {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
     .week-header-row {
+        min-width: 680px;
+
         .time-gutter-header {
             width: 42px;
         }
@@ -476,6 +483,10 @@ $text-muted: #8c8c8c;
                 line-height: 22px;
             }
         }
+    }
+
+    .time-scroll-wrap {
+        min-width: 680px;
     }
 
     .time-labels-col {

@@ -78,8 +78,10 @@ export class MeetingRoom implements OnInit, OnDestroy {
   recording = false;
   captionsOn = false;
   whiteboardOpen = false;
-  panelOpen = true;
+  panelOpen = typeof window !== 'undefined' ? window.innerWidth > 900 : true;
   panelTab: PanelTab = 'people';
+  hubState: 'connected' | 'reconnecting' | 'disconnected' = 'disconnected';
+  reconnectingHub = false;
   unreadChat = 0;
   /** Số biểu quyết đang mở mà mình chưa bỏ phiếu. */
   pendingPolls = 0;
@@ -154,6 +156,18 @@ export class MeetingRoom implements OnInit, OnDestroy {
     if (this.phase === 'room') this.room.markLeft(this.meetingId);
   }
 
+  @HostListener('window:online')
+  onOnline(): void {
+    if (this.phase === 'room' && this.hubState === 'disconnected') void this.reconnectHub();
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible' && this.phase === 'room' && this.hubState === 'disconnected') {
+      void this.reconnectHub();
+    }
+  }
+
   private load(): void {
     this.phase = 'loading';
     this.meetings.detail(this.meetingId, false).pipe(takeUntil(this.destroy$)).subscribe({
@@ -198,6 +212,10 @@ export class MeetingRoom implements OnInit, OnDestroy {
   // ===================== Sự kiện realtime =====================
 
   private listen(): void {
+    this.hub.connectionState.pipe(takeUntil(this.destroy$)).subscribe(state => {
+      this.zone.run(() => { this.hubState = state; });
+    });
+
     this.hub.roomEvent
       .pipe(filter(e => e.payload?.meetingId === this.meetingId), takeUntil(this.destroy$))
       .subscribe(e => {
@@ -227,14 +245,16 @@ export class MeetingRoom implements OnInit, OnDestroy {
             }
             break;
           case 'RoleChanged':
-            this.isModerator = p.role === 1;
+            this.isModerator = p.isModerator ?? (p.role === 1 || p.role === 2);
             this.message.info(this.isModerator ? 'Bạn đã được chỉ định làm chủ trì' : 'Vai trò của bạn vừa được thay đổi');
             break;
           case 'LobbyChanged':
             if (this.isModerator && this.phase === 'room' && p.pending > this.lobbyCount) {
               this.notify.info('Phòng chờ', `${p.pending} người đang chờ vào phòng`, { nzPlacement: 'bottomLeft', nzDuration: 4000 });
-              this.panelOpen = true;
-              this.panelTab = 'people';
+              if (typeof window === 'undefined' || window.innerWidth > 900) {
+                this.panelOpen = true;
+                this.panelTab = 'people';
+              }
             }
             this.lobbyCount = p.pending ?? this.lobbyCount;
             break;
@@ -679,7 +699,21 @@ export class MeetingRoom implements OnInit, OnDestroy {
   }
 
   closeWhiteboard(): void {
-    this.setWhiteboard(false, true);
+    this.setWhiteboard(false, this.isModerator);
+  }
+
+  async reconnectHub(): Promise<void> {
+    if (this.reconnectingHub || this.phase !== 'room') return;
+    this.reconnectingHub = true;
+    try {
+      if (!this.clientSessionId) this.clientSessionId = this.newId();
+      await this.hub.joinMeeting(this.meetingId, this.clientSessionId);
+      this.message.success('Đã kết nối lại realtime');
+    } catch {
+      this.message.warning('Chưa thể kết nối lại realtime. Vui lòng thử lại.');
+    } finally {
+      this.zone.run(() => { this.reconnectingHub = false; });
+    }
   }
 
   /** Mở/đóng bảng trắng; broadcast=true → mọi người trong phòng tự thấy bảng trắng (chia sẻ bảng). */

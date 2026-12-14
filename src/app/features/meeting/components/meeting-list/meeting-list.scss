@@ -49,6 +49,13 @@
     }
 }
 
+@media (max-width: 768px) {
+    :host {
+        min-height: auto;
+        height: auto;
+    }
+}
+
 @media (max-width: 640px) {
     .search-input {
         width: 140px;

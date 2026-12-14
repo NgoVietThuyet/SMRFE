@@ -139,7 +139,6 @@ export class RoomPrejoin implements OnInit, OnDestroy {
       videoInput: label(this.cams, this.camId),
       audioOutput: label(this.speakers, this.speakerId),
     };
-    this.close();
     this.choice.emit({ audioMuted: this.audioMuted, videoMuted: this.videoMuted, devices });
   }
 

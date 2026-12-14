@@ -24,6 +24,7 @@
 
 .duration-row {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
@@ -34,6 +35,7 @@
 
 .duration-presets {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-left: auto;
 }
@@ -65,6 +67,7 @@
 
 .form-footer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
 }

@@ -100,8 +100,9 @@ nz-segmented {
 
 @media (max-width: 768px) {
     .accounts-layout {
-        height: calc(100vh - 48px);
-        height: calc(100svh - 48px);
+        min-height: calc(100vh - 48px);
+        height: auto;
+        min-height: calc(100svh - 48px);
     }
 
     .filter-org-mobile,

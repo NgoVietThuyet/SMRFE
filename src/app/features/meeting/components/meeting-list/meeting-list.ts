@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, debounceTime, filter, finalize, takeUntil } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -66,6 +66,12 @@ export class MeetingList implements OnInit, OnDestroy {
   cancelTarget: MeetingListItem | null = null;
   shareTarget: MeetingListItem | null = null;
   busyId: string | null = null;
+  isMobile = typeof window !== 'undefined' ? window.innerWidth <= 768 : false;
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.isMobile = window.innerWidth <= 768;
+  }
 
   constructor(
     private global: GlobalService,

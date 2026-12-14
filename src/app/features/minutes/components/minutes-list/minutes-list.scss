@@ -24,3 +24,10 @@
         margin-left: 6px;
     }
 }
+
+@media (max-width: 768px) {
+    :host {
+        min-height: auto;
+        height: auto;
+    }
+}

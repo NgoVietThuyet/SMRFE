@@ -110,7 +110,7 @@
                     @if (selected.type === 'account') {
                     <nz-tab nzTitle="Quyền hiệu lực" (nzClick)="loadEffective()">
                         <nz-table #eff nzBordered nzSize="small" [nzData]="effective" [nzLoading]="effectiveLoading"
-                            [nzShowPagination]="false" [nzPageSize]="100" [nzScroll]="{ y: 'calc(100vh - 230px)' }">
+                            [nzShowPagination]="false" [nzPageSize]="100" [nzScroll]="{ y: 'calc(100vh - 230px)', x: '700px' }">
                             <thead>
                                 <tr>
                                     <th>Quyền</th>

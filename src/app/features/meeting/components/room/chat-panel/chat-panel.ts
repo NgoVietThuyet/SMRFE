@@ -148,9 +148,14 @@ export class RoomChatPanel implements OnInit, OnChanges, AfterViewChecked, OnDes
 
   private receive(m: ChatMessage): void {
     if (this.messages.some(x => x.id === m.id)) return;
+    const mine = this.isMine(m);
+    const el = this.listRef?.nativeElement;
+    const nearBottom = !el || (el.scrollHeight - el.scrollTop - el.clientHeight < 60);
     this.messages = [...this.messages, m];
-    this.scrollPending = true;
-    if (!this.active && !this.isMine(m)) {
+    if (mine || nearBottom) {
+      this.scrollPending = true;
+    }
+    if (!this.active && !mine) {
       this.unreadCount++;
       this.unread.emit(this.unreadCount);
     }

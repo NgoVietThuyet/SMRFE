@@ -531,6 +531,17 @@ $spacing-unit: 0.25rem;
     width: 100vw !important;
   }
 
+  .ant-drawer-header {
+    height: auto !important;
+    min-height: 50px;
+    padding: 8px 12px !important;
+  }
+
+  .ant-drawer-header-title {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
   .ant-drawer-body {
     padding: 8px 12px !important;
   }
@@ -586,8 +597,24 @@ $spacing-unit: 0.25rem;
     -webkit-overflow-scrolling: touch;
   }
 
+  .ant-table-body {
+    max-height: none !important;
+  }
+
+  .ant-picker-panels {
+    flex-direction: column !important;
+  }
+
+  .ant-picker-dropdown {
+    max-width: calc(100vw - 16px) !important;
+    overflow-x: auto;
+  }
+
   .paging-container {
-    padding: 6px 10px;
+    position: static !important;
+    width: 100%;
+    border-top: 1px solid #f0f0f0;
+    padding: 8px 12px;
     height: auto;
     min-height: 44px;
     flex-wrap: wrap;

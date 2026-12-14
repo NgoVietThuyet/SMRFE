@@ -70,6 +70,16 @@
         </div>
     </header>
 
+    @if (phase === 'room' && hubState !== 'connected') {
+    <div class="hub-banner" role="status" aria-live="polite">
+        <nz-icon [nzType]="hubState === 'reconnecting' ? 'sync' : 'disconnect'" [nzSpin]="hubState === 'reconnecting'" />
+        <span>{{ hubState === 'reconnecting' ? 'Đang kết nối lại realtime…' : 'Mất kết nối realtime — chat, phụ đề, bảng trắng tạm gián đoạn.' }}</span>
+        @if (hubState === 'disconnected') {
+        <button nz-button nzSize="small" nzType="primary" [nzLoading]="reconnectingHub" (click)="reconnectHub()">Kết nối lại</button>
+        }
+    </div>
+    }
+
     <div class="room-body">
         <main class="stage">
             <div #jitsiHost class="jitsi-host" [class.behind]="whiteboardOpen"></div>
@@ -93,20 +103,19 @@
                 }
             </div>
             }
+            @if (whiteboardOpen) {
+            <div class="whiteboard-layer">
+                <button class="wb-back" type="button" (click)="closeWhiteboard()" aria-label="Quay lại cuộc họp">
+                    <nz-icon nzType="arrow-left" /> Quay lại cuộc họp
+                </button>
+                <app-room-whiteboard [meetingId]="meetingId" [userName]="userName" [isModerator]="isModerator"
+                    (closed)="closeWhiteboard()"></app-room-whiteboard>
+            </div>
+            }
         </main>
 
-        @if (whiteboardOpen) {
-        <div class="whiteboard-layer">
-            <button class="wb-back" type="button" (click)="closeWhiteboard()" aria-label="Quay lại cuộc họp">
-                <nz-icon nzType="arrow-left" /> Quay lại cuộc họp
-            </button>
-            <app-room-whiteboard [meetingId]="meetingId" [userName]="userName" [isModerator]="isModerator"
-                (closed)="closeWhiteboard()"></app-room-whiteboard>
-        </div>
-        }
-
-        @if (panelOpen && phase === 'room') {
-        <aside class="side">
+        @if (phase === 'room') {
+        <aside class="side" [hidden]="!panelOpen" [class.closed]="!panelOpen">
             <div class="side-tabs" role="tablist">
                 <button role="tab" [class.active]="panelTab === 'people'" (click)="panelTab = 'people'">
                     Người tham gia
@@ -131,7 +140,7 @@
                     (counts)="onlineCount = $event.online; lobbyCount = $event.lobby"></app-room-people-panel>
                 <app-room-chat-panel [hidden]="panelTab !== 'chat'" [meetingId]="meetingId" [userName]="userName"
                     [isGuest]="isGuest" [isModerator]="isModerator" [chatEnabled]="settings.chatEnabled"
-                    [active]="panelTab === 'chat'" [recipient]="privateTo" (unread)="unreadChat = $event"></app-room-chat-panel>
+                    [active]="panelOpen && panelTab === 'chat'" [recipient]="privateTo" (unread)="unreadChat = $event"></app-room-chat-panel>
                 <app-room-polls-panel [hidden]="panelTab !== 'polls'" [meetingId]="meetingId" [isGuest]="isGuest"
                     (pending)="pendingPolls = $event"></app-room-polls-panel>
                 @if (panelTab === 'files') {
