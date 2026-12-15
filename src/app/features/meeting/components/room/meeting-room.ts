@@ -454,12 +454,21 @@ export class MeetingRoom implements OnInit, OnDestroy {
     this.mediaTimer = null;
   }
 
+  get screenShareSupported(): boolean {
+    return typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+  }
+
   get canShare(): boolean {
     return this.settings.screenShareEnabled || this.isModerator;
   }
 
   toggleShare(): void {
-    if (this.canShare && this.mediaAvailable()) this.api?.executeCommand('toggleShareScreen');
+    if (!this.canShare) return;
+    if (!this.screenShareSupported) {
+      this.message.warning('Trình duyệt trên điện thoại không hỗ trợ chia sẻ màn hình (giới hạn của hệ điều hành). Vui lòng dùng trình duyệt trên máy tính hoặc chia sẻ qua Bảng trắng / Tài liệu.');
+      return;
+    }
+    if (this.mediaAvailable()) this.api?.executeCommand('toggleShareScreen');
   }
 
   /** Tạo việc trong phòng: mọi thành viên (khách không có tab Công việc), trừ cuộc họp đã hủy / lưu trữ. */
